@@ -10,40 +10,58 @@ import Unauthorized from '../pages/Unauthorized';
 const AppRouter = () => (
   <BrowserRouter>
     <Routes>
+      {/* Public */}
       <Route path="/login" element={<Login />} />
       <Route path="/unauthorized" element={<Unauthorized />} />
 
-      <Route path="/super-admin/*" element={
-        <ProtectedRoute allowedRoles={['super_admin']}>
-          <AppLayout>
-            <Routes>
-              <Route path="dashboard" element={<SuperAdminDashboard />} />
-            </Routes>
-          </AppLayout>
-        </ProtectedRoute>
-      } />
+      {/* Super Admin */}
+      <Route
+        path="/super-admin/*"
+        element={
+          <ProtectedRoute allowedRoles={['super_admin']}>
+            <AppLayout>
+              <Routes>
+                <Route path="dashboard" element={<SuperAdminDashboard />} />
+                <Route path="*" element={<Navigate to="dashboard" replace />} />
+              </Routes>
+            </AppLayout>
+          </ProtectedRoute>
+        }
+      />
 
-      <Route path="/zone-admin/*" element={
-        <ProtectedRoute allowedRoles={['zone_admin']}>
-          <AppLayout>
-            <Routes>
-              <Route path="dashboard" element={<ZoneAdminDashboard />} />
-            </Routes>
-          </AppLayout>
-        </ProtectedRoute>
-      } />
+      {/* Zone Admin */}
+      <Route
+        path="/zone-admin/*"
+        element={
+          <ProtectedRoute allowedRoles={['zone_admin']}>
+            <AppLayout>
+              <Routes>
+                <Route path="dashboard" element={<ZoneAdminDashboard />} />
+                <Route path="*" element={<Navigate to="dashboard" replace />} />
+              </Routes>
+            </AppLayout>
+          </ProtectedRoute>
+        }
+      />
 
-      <Route path="/officer/*" element={
-        <ProtectedRoute allowedRoles={['officer']}>
-          <AppLayout>
-            <Routes>
-              <Route path="dashboard" element={<OfficerDashboard />} />
-            </Routes>
-          </AppLayout>
-        </ProtectedRoute>
-      } />
+      {/* Officer */}
+      <Route
+        path="/officer/*"
+        element={
+          <ProtectedRoute allowedRoles={['officer']}>
+            <AppLayout>
+              <Routes>
+                <Route path="dashboard" element={<OfficerDashboard />} />
+                <Route path="*" element={<Navigate to="dashboard" replace />} />
+              </Routes>
+            </AppLayout>
+          </ProtectedRoute>
+        }
+      />
 
+      {/* Default → login */}
       <Route path="/" element={<Navigate to="/login" replace />} />
+      <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   </BrowserRouter>
 );

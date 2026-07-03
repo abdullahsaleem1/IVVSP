@@ -4,12 +4,24 @@ import AppHeader from './AppHeader';
 
 const { Content } = Layout;
 
+/**
+ * Main authenticated layout — sidebar + header + content area.
+ * Wraps all protected dashboard pages.
+ */
 const AppLayout = ({ children }) => (
   <Layout style={{ minHeight: '100vh' }}>
     <AppSidebar />
     <Layout>
       <AppHeader />
-      <Content style={{ margin: 24, padding: 24, background: '#f0f2f5' }}>
+      <Content
+        style={{
+          margin: '24px',
+          padding: '24px',
+          background: '#fff',
+          borderRadius: 8,
+          minHeight: 'calc(100vh - 64px - 48px)',
+        }}
+      >
         {children}
       </Content>
     </Layout>

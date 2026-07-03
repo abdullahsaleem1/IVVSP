@@ -1,81 +1,126 @@
-import { useState, useEffect } from 'react';
-import { Layout, Dropdown, Avatar, Space } from 'antd';
-import { UserOutlined, LogoutOutlined, DownOutlined } from '@ant-design/icons';
+import { Layout, Button, Space, Avatar, Dropdown, Badge, Typography } from 'antd';
+import {
+  BellOutlined,
+  UserOutlined,
+  LogoutOutlined,
+  SettingOutlined,
+} from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import useAuthStore from '../../store/authStore';
 import { authAPI } from '../../services/api';
+import { message } from 'antd';
 
 const { Header } = Layout;
+const { Text } = Typography;
+
+/** Human-readable role labels */
+const ROLE_LABELS = {
+  super_admin: 'Super Admin',
+  zone_admin: 'Zone Admin',
+  officer: 'Officer',
+  citizen: 'Citizen',
+};
 
 const AppHeader = () => {
-  const navigate = useNavigate();
   const { user, refreshToken, clearAuth } = useAuthStore();
-  const [now, setNow] = useState(new Date());
-
-  useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(timer);
-  }, []);
+  const navigate = useNavigate();
 
   const handleLogout = async () => {
     try {
       await authAPI.logout(refreshToken);
-    } catch (err) {
-      console.error('Logout request failed:', err);
-    } finally {
-      clearAuth();
-      navigate('/login');
+    } catch {
+      // Even if the API call fails, clear local auth
     }
+    clearAuth();
+    message.success('Logged out successfully');
+    navigate('/login');
   };
 
   const menuItems = [
     {
+      key: 'role',
+      label: (
+        <Text type="secondary" style={{ fontSize: 12 }}>
+          {ROLE_LABELS[user?.role] || 'Unknown Role'}
+        </Text>
+      ),
+      disabled: true,
+    },
+    { type: 'divider' },
+    {
+      key: 'settings',
+      icon: <SettingOutlined />,
+      label: 'Settings',
+      onClick: () => {},
+    },
+    {
       key: 'logout',
-      label: 'Logout',
       icon: <LogoutOutlined />,
+      label: 'Logout',
+      danger: true,
       onClick: handleLogout,
     },
   ];
 
   return (
-    <Header style={{
-      background: '#fff',
-      padding: '0 24px',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      boxShadow: '0 1px 2px rgba(0,0,0,0.03)',
-    }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-          <span style={{
-            width: 8, height: 8, borderRadius: '50%',
-            background: '#52c41a',
-            boxShadow: '0 0 0 0 rgba(82,196,26,0.7)',
-            animation: 'pulse 2s infinite',
-          }} />
-          <span style={{ fontSize: 13, fontWeight: 600, color: '#389e0d' }}>Live</span>
-        </span>
-        <span style={{ fontSize: 13, color: '#8c8c8c', fontFamily: 'ui-monospace, Consolas, monospace' }}>
-          {now.toLocaleTimeString()}
-        </span>
+    <Header
+      style={{
+        background: '#fff',
+        padding: '0 24px',
+        height: 64,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        boxShadow: '0 1px 4px rgba(0,21,41,0.08)',
+        position: 'sticky',
+        top: 0,
+        zIndex: 100,
+      }}
+    >
+      {/* Left — breadcrumb placeholder */}
+      <div>
+        <Text strong style={{ fontSize: 15, color: '#001529' }}>
+          IVVSP Control Center
+        </Text>
       </div>
 
-      <Dropdown menu={{ items: menuItems }}>
-        <Space style={{ cursor: 'pointer' }}>
-          <Avatar icon={<UserOutlined />} />
-          <span>{user?.name || 'Admin'}</span>
-          <DownOutlined style={{ fontSize: 10 }} />
-        </Space>
-      </Dropdown>
+      {/* Right — notifications + user dropdown */}
+      <Space size={16} align="center">
+        <Badge count={3} size="small">
+          <Button
+            id="header-notifications"
+            type="text"
+            shape="circle"
+            icon={<BellOutlined style={{ fontSize: 18 }} />}
+          />
+        </Badge>
 
-      <style>{`
-        @keyframes pulse {
-          0% { box-shadow: 0 0 0 0 rgba(82,196,26,0.5); }
-          70% { box-shadow: 0 0 0 6px rgba(82,196,26,0); }
-          100% { box-shadow: 0 0 0 0 rgba(82,196,26,0); }
-        }
-      `}</style>
+        <Dropdown
+          menu={{ items: menuItems }}
+          placement="bottomRight"
+          trigger={['click']}
+        >
+          <Space
+            id="header-user-menu"
+            style={{ cursor: 'pointer' }}
+            align="center"
+          >
+            <Avatar
+              style={{ backgroundColor: '#1677ff', cursor: 'pointer' }}
+              icon={<UserOutlined />}
+              size={36}
+            />
+            <div style={{ lineHeight: 1.3 }}>
+              <div style={{ fontSize: 13, fontWeight: 600, color: '#001529' }}>
+                {user?.name || 'User'}
+              </div>
+              <div style={{ fontSize: 11, color: '#8c8c8c' }}>
+                {ROLE_LABELS[user?.role] || ''}
+              </div>
+            </div>
+          </Space>
+        </Dropdown>
+      </Space>
     </Header>
   );
 };

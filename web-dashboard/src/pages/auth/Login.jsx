@@ -1,14 +1,18 @@
-import logo from '../../assets/logo.png';
-import { useState } from 'react';
-import { Form, Input, Button, message } from 'antd';
+import React, { useState } from 'react';
+import { Form, Input, Button, Card, Typography, message } from 'antd';
+import { UserOutlined, LockOutlined, SafetyOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { authAPI } from '../../services/api';
 import useAuthStore from '../../store/authStore';
 
+const { Title, Text } = Typography;
+
+/** Maps user role → post-login redirect path */
 const ROLE_REDIRECT = {
   super_admin: '/super-admin/dashboard',
   zone_admin: '/zone-admin/dashboard',
   officer: '/officer/dashboard',
+  citizen: '/unauthorized', // Citizens use the mobile app
 };
 
 const Login = () => {
@@ -26,58 +30,120 @@ const Login = () => {
       message.success(`Welcome back, ${user.name}!`);
       navigate(ROLE_REDIRECT[user.role] || '/');
     } catch (err) {
-      message.error(err.response?.data?.message || 'Login failed');
+      message.error(err.response?.data?.message || 'Login failed. Please check your credentials.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex' }}>
-      <div style={{
-        flex: 1,
-        background: 'linear-gradient(135deg, #001529 0%, #002a52 100%)',
+    <div
+      style={{
+        minHeight: '100vh',
         display: 'flex',
-        flexDirection: 'column',
+        alignItems: 'center',
         justifyContent: 'center',
-        padding: '0 64px',
-        position: 'relative',
-        overflow: 'hidden',
-      }}>
-        <div style={{ position: 'relative', zIndex: 1 }}>
-          <img src={logo} alt="IVVSP logo" style={{ width: 90, marginBottom: 32 }} />
-          <h1 style={{ color: '#fff', fontSize: 36, fontWeight: 700, margin: 0, lineHeight: 1.3 }}>
-            Intelligent Vehicle<br />Verification & Surveillance
-          </h1>
-          <p style={{ color: 'rgba(255,255,255,0.65)', fontSize: 16, marginTop: 16, maxWidth: 420 }}>
-            Real-time monitoring, alerts, and case management for zone and field operations.
-          </p>
-        </div>
-        <div style={{
-          position: 'absolute', inset: 0,
-          backgroundImage: 'linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)',
-          backgroundSize: '40px 40px',
-        }} />
-      </div>
+        background: 'linear-gradient(135deg, #001529 0%, #003a70 100%)',
+      }}
+    >
+      {/* Decorative background circles */}
+      <div style={{
+        position: 'absolute', top: '10%', left: '5%',
+        width: 300, height: 300, borderRadius: '50%',
+        background: 'rgba(22, 119, 255, 0.08)',
+      }} />
+      <div style={{
+        position: 'absolute', bottom: '10%', right: '5%',
+        width: 200, height: 200, borderRadius: '50%',
+        background: 'rgba(22, 119, 255, 0.06)',
+      }} />
 
-      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#fff', padding: 24 }}>
-        <div style={{ width: '100%', maxWidth: 360 }}>
-          <h2 style={{ fontSize: 24, fontWeight: 700, color: '#000000d9', marginBottom: 4 }}>Sign in</h2>
-          <p style={{ color: '#8c8c8c', marginBottom: 32 }}>Enter your credentials to access the dashboard.</p>
-
-          <Form form={form} onFinish={handleLogin} layout="vertical">
-            <Form.Item name="email" label="Email address" rules={[{ required: true, message: 'Email is required' }, { type: 'email', message: 'Enter a valid email' }]}>
-              <Input placeholder="you@ivvsp.gov" size="large" />
-            </Form.Item>
-            <Form.Item name="password" label="Password" rules={[{ required: true, message: 'Password is required' }]}>
-              <Input.Password placeholder="••••••••" size="large" />
-            </Form.Item>
-            <Button type="primary" htmlType="submit" block size="large" loading={loading} style={{ height: 44, fontWeight: 600 }}>
-              Sign in
-            </Button>
-          </Form>
+      <Card
+        style={{
+          width: 420,
+          borderRadius: 16,
+          boxShadow: '0 24px 48px rgba(0,0,0,0.4)',
+          border: 'none',
+          zIndex: 1,
+        }}
+        bodyStyle={{ padding: '40px 40px 32px' }}
+      >
+        {/* Logo/Brand */}
+        <div style={{ textAlign: 'center', marginBottom: 36 }}>
+          <div style={{
+            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+            width: 56, height: 56, borderRadius: 14,
+            background: 'linear-gradient(135deg, #1677ff, #0050b3)',
+            marginBottom: 16,
+          }}>
+            <SafetyOutlined style={{ fontSize: 28, color: '#fff' }} />
+          </div>
+          <Title level={3} style={{ margin: 0, color: '#001529', fontWeight: 700 }}>IVVSP</Title>
+          <Text type="secondary" style={{ fontSize: 13 }}>
+            Intelligent Vehicle Verification Platform
+          </Text>
         </div>
-      </div>
+
+        <Form
+          form={form}
+          onFinish={handleLogin}
+          layout="vertical"
+          requiredMark={false}
+          size="large"
+        >
+          <Form.Item
+            name="email"
+            label={<span style={{ fontWeight: 500 }}>Email Address</span>}
+            rules={[
+              { required: true, message: 'Email is required' },
+              { type: 'email', message: 'Enter a valid email address' },
+            ]}
+          >
+            <Input
+              id="login-email"
+              prefix={<UserOutlined style={{ color: '#bfbfbf' }} />}
+              placeholder="admin@ivvsp.gov.pk"
+            />
+          </Form.Item>
+
+          <Form.Item
+            name="password"
+            label={<span style={{ fontWeight: 500 }}>Password</span>}
+            rules={[{ required: true, message: 'Password is required' }]}
+          >
+            <Input.Password
+              id="login-password"
+              prefix={<LockOutlined style={{ color: '#bfbfbf' }} />}
+              placeholder="Enter your password"
+            />
+          </Form.Item>
+
+          <Button
+            id="login-submit"
+            type="primary"
+            htmlType="submit"
+            block
+            loading={loading}
+            style={{
+              height: 48,
+              borderRadius: 8,
+              fontWeight: 600,
+              fontSize: 15,
+              marginTop: 8,
+              background: 'linear-gradient(135deg, #1677ff, #0050b3)',
+              border: 'none',
+            }}
+          >
+            {loading ? 'Signing In...' : 'Sign In'}
+          </Button>
+        </Form>
+
+        <div style={{ textAlign: 'center', marginTop: 20 }}>
+          <Text type="secondary" style={{ fontSize: 12 }}>
+            This system is restricted to authorized personnel only.
+          </Text>
+        </div>
+      </Card>
     </div>
   );
 };
